@@ -1,16 +1,20 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Package, FolderKanban, Users, Store, X } from 'lucide-react';
+import { LayoutDashboard, Package, FolderKanban, Users, Store, X, ShoppingCart, Receipt } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
 import Badge from '../ui/Badge';
 
 const Sidebar = ({ isMobileOpen, onCloseMobile }) => {
   const { role } = useAuth();
+  const { cartCount } = useCart();
 
   const navItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Products', path: '/products', icon: Package },
     { name: 'Categories', path: '/categories', icon: FolderKanban },
     { name: 'Suppliers', path: '/suppliers', icon: Users },
+    { name: 'Point of Sale', path: '/sales', icon: ShoppingCart, badge: cartCount > 0 ? cartCount : null },
+    { name: 'Sales History', path: '/sales/history', icon: Receipt },
   ];
 
   const sidebarContent = (
@@ -58,17 +62,25 @@ const Sidebar = ({ isMobileOpen, onCloseMobile }) => {
             <NavLink
               key={item.path}
               to={item.path}
+              end={item.path === '/sales'}
               onClick={onCloseMobile}
               className={({ isActive }) =>
-                `flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150 ${
+                `flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all duration-150 ${
                   isActive
                     ? 'bg-brand-600 text-white shadow-sm font-semibold'
                     : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-200'
                 }`
               }
             >
-              <Icon className="w-5 h-5 shrink-0" />
-              <span>{item.name}</span>
+              <div className="flex items-center space-x-3">
+                <Icon className="w-5 h-5 shrink-0" />
+                <span>{item.name}</span>
+              </div>
+              {item.badge && (
+                <span className="ml-auto bg-brand-500 text-white text-[10px] font-bold min-w-[1.25rem] h-5 px-1 rounded-full flex items-center justify-center">
+                  {item.badge > 99 ? '99+' : item.badge}
+                </span>
+              )}
             </NavLink>
           );
         })}

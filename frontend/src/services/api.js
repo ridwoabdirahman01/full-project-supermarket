@@ -28,7 +28,6 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      // Only redirect if not already on the login page
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }
@@ -65,6 +64,22 @@ export const suppliersApi = {
   create: (data) => api.post('/api/admin/suppliers', data),
   update: (id, data) => api.put(`/api/admin/suppliers/${id}`, data),
   delete: (id) => api.delete(`/api/admin/suppliers/${id}`),
+};
+
+export const salesApi = {
+  getAll: (params) => api.get('/api/sales', { params }),
+  getById: (id) => api.get(`/api/sales/${id}`),
+  create: (data) => api.post('/api/sales', data),
+  update: (id, data) => api.put(`/api/sales/${id}`, data),
+  delete: (id) => api.delete(`/api/sales/${id}`),
+};
+
+export const customersApi = {
+  getAll: () => api.get('/api/customers'),
+  getById: (id) => api.get(`/api/customers/${id}`),
+  create: (data) => api.post('/api/customers', data),
+  update: (id, data) => api.put(`/api/customers/${id}`, data),
+  delete: (id) => api.delete(`/api/customers/${id}`),
 };
 
 export default api;

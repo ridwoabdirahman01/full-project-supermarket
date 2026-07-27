@@ -23,6 +23,10 @@ import SuppliersPage from './pages/suppliers/SuppliersPage';
 import AddSupplierPage from './pages/suppliers/AddSupplierPage';
 import EditSupplierPage from './pages/suppliers/EditSupplierPage';
 
+// Sales Pages
+import SalesPage from './pages/sales/SalesPage';
+import SalesHistoryPage from './pages/sales/SalesHistoryPage';
+
 // 404 Page
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -48,6 +52,10 @@ function App() {
 
               {/* Suppliers Routes */}
               <Route path="/suppliers" element={<SuppliersPage />} />
+
+              {/* Sales Routes (Accessible to all authenticated users) */}
+              <Route path="/sales" element={<SalesPage />} />
+              <Route path="/sales/history" element={<SalesHistoryPage />} />
 
               {/* Admin-Only Routes */}
               <Route element={<AdminRoute />}>
