@@ -20,8 +20,7 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
     Optional<Sale> findByInvoiceNumber(String invoiceNumber);
 
     @Query("SELECT s FROM Sale s LEFT JOIN s.customer c " +
-           "WHERE (:search IS NULL OR LOWER(s.invoiceNumber) LIKE LOWER(CONCAT('%', :search, '%')) " +
-           "   OR (c IS NOT NULL AND LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%')))) " +
+           "WHERE (:search IS NULL OR LOWER(s.invoiceNumber) LIKE LOWER(CONCAT('%', :search, '%'))) " +
            "AND (:customerId IS NULL OR (c IS NOT NULL AND c.id = :customerId)) " +
            "AND (:startDate IS NULL OR s.saleDate >= :startDate) " +
            "AND (:endDate IS NULL OR s.saleDate <= :endDate)")

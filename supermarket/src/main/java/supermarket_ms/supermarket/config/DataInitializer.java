@@ -3,6 +3,7 @@ package supermarket_ms.supermarket.config;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcTemplate;
 import supermarket_ms.supermarket.entity.User;
 import supermarket_ms.supermarket.enums.Role;
 import supermarket_ms.supermarket.repository.UserRepository;
@@ -14,16 +15,33 @@ public class DataInitializer {
 
     private final UserRepository userRepository;
     private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private final JdbcTemplate jdbcTemplate;
 
-    public DataInitializer(UserRepository userRepository, 
-                          org.springframework.security.crypto.password.PasswordEncoder passwordEncoder) {
+    public DataInitializer(UserRepository userRepository,
+                          org.springframework.security.crypto.password.PasswordEncoder passwordEncoder,
+                          JdbcTemplate jdbcTemplate) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Bean
     public CommandLineRunner initializeData() {
         return args -> {
+            try {
+                jdbcTemplate.execute("""
+                    ALTER TABLE customers
+                    ALTER COLUMN name TYPE VARCHAR(255)
+                    USING CASE
+                        WHEN pg_typeof(name) = 'bytea'::regtype THEN convert_from(name, 'UTF8')::VARCHAR(255)
+                        ELSE name::VARCHAR(255)
+                    END
+                    """);
+                System.out.println("Customer name column normalized for text search");
+            } catch (Exception e) {
+                System.out.println("Could not normalize customer name column: " + e.getMessage());
+            }
+
             // Check and create ADMIN user
             if (!userRepository.existsByEmail("admin@supermarket.com")) {
                 User admin = new User();
